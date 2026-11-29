@@ -49,6 +49,7 @@
 			dates: `${compact(s.start)}/${compact(s.end)}`,
 			ctz: tz
 		});
+		if (s.location) q.set('location', s.location);
 		return `https://calendar.google.com/calendar/render?${q}`;
 	}
 
@@ -107,10 +108,16 @@
 								<span class="time">{time(s.start)}</span>
 							</div>
 							<h3 class="event-title">{s.title}</h3>
-							{#if s.collab}
+							{#if s.collab || s.location}
 								<dl class="meta">
-									<dt>Hosted with</dt>
-									<dd>{s.collab}</dd>
+									{#if s.location}
+										<dt>Where</dt>
+										<dd>{s.location}</dd>
+									{/if}
+									{#if s.collab}
+										<dt>Hosted with</dt>
+										<dd>{s.collab}</dd>
+									{/if}
 								</dl>
 							{/if}
 							<p class="blurb">{s.blurb}</p>
@@ -282,8 +289,9 @@
 
 	.meta {
 		margin: 0;
-		display: flex;
-		gap: 16px;
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		gap: var(--space-2) 16px;
 		font-size: 16px;
 		border-top: 1px solid var(--rule);
 		padding-top: var(--space-4);

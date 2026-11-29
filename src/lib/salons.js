@@ -3,7 +3,8 @@
  * by `end`, so nothing here needs moving once a salon is over.
  *
  * `image` is a portrait (4:5) path under `static/`, or `null` until we have one
- * — those render the hatched placeholder. `collab` and `rsvp` are optional.
+ * — those render the hatched placeholder. `collab`, `location` and `rsvp` are
+ * optional.
  * Times are Purdue local time (America/Indiana/Indianapolis).
  *
  * @type {{
@@ -13,6 +14,7 @@
  *   start: string,
  *   end: string,
  *   collab: string | null,
+ *   location?: string | null,
  *   image: string | null,
  *   imageAlt: string,
  *   rsvp: string | null
@@ -42,5 +44,19 @@ export const salons = [
 		image: '/img/salon-yc-purdue.webp',
 		imageAlt: 'Flyer for Y Combinator at Purdue, a fireside chat with Harshita Arora, Oct 26 at 5:30 PM',
 		rsvp: 'https://events.ycombinator.com/yc-purdue-2026'
+	},
+	{
+		slug: 'talks-on-tap',
+		title: 'Talks on Tap',
+		blurb:
+			'Fireside chats over dinner. Dr. Christian Butzke talks about the history of wine and Dr. Jason Morphew about the cognitive science of learning. Come with friends and take a break from the study grind.',
+		start: '2026-12-08T18:30',
+		end: '2026-12-08T20:30',
+		collab: null,
+		location: 'The Tap, West Lafayette',
+		image: '/img/salon-talks-on-tap.webp',
+		imageAlt:
+			'Flyer for Talks on Tap, fireside chats over dinner with Christian Butzke and Jason Morphew, Tue Dec 8 at The Tap, 6:30 to 8:30 PM',
+		rsvp: 'https://luma.com/cpka97lp'
 	}
 ];
