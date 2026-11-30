@@ -58,7 +58,6 @@ export const salons = [
 		start: '2026-12-08T18:30',
 		end: '2026-12-08T20:30',
 		collab: null,
-		publishAt: '2026-11-30T18:00',
 		image: '/img/salon-talks-on-tap.webp',
 		imageAlt:
 			'Flyer for Talks on Tap with Christian Butzke on the history of wine and Jason Morphew on the cognitive science of learning, Tuesday, December 8',
