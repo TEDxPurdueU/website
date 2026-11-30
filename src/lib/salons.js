@@ -3,9 +3,14 @@
  * by `end`, so nothing here needs moving once a salon is over.
  *
  * `image` is a portrait (4:5) path under `static/`, or `null` until we have one
- * — those render the hatched placeholder. `collab`, `location` and `rsvp` are
- * optional.
- * Times are Purdue local time (America/Indiana/Indianapolis).
+ * — those render the hatched placeholder. `collab`, `publishAt` and `rsvp` are
+ * optional. Times are Purdue local time (America/Indiana/Indianapolis).
+ *
+ * `publishAt` (same format as `start`) keeps a salon off the page until that
+ * moment. The salons page checks it in the visitor's browser, so a salon can be
+ * merged ahead of time and appears on its own; until the next deploy the
+ * prerendered HTML does not include it. On Vercel previews and localhost the
+ * page offers a toggle to show unpublished salons for debugging.
  *
  * @type {{
  *   slug: string,
@@ -14,7 +19,7 @@
  *   start: string,
  *   end: string,
  *   collab: string | null,
- *   location?: string | null,
+ *   publishAt?: string | null,
  *   image: string | null,
  *   imageAlt: string,
  *   rsvp: string | null
@@ -49,14 +54,14 @@ export const salons = [
 		slug: 'talks-on-tap',
 		title: 'Talks on Tap',
 		blurb:
-			'Fireside chats over dinner. Dr. Christian Butzke talks about the history of wine and Dr. Jason Morphew about the cognitive science of learning. Come with friends and take a break from the study grind.',
+			'Fireside chats over dinner. Dr. Christian Butzke talks about the history of wine and Dr. Jason Morphew about the cognitive science of learning. Come with friends and take a break from the study grind. RSVP to get the address.',
 		start: '2026-12-08T18:30',
 		end: '2026-12-08T20:30',
 		collab: null,
-		location: 'The Tap, West Lafayette',
+		publishAt: '2026-11-30T18:00',
 		image: '/img/salon-talks-on-tap.webp',
 		imageAlt:
-			'Flyer for Talks on Tap, fireside chats over dinner with Christian Butzke and Jason Morphew, Tue Dec 8 at The Tap, 6:30 to 8:30 PM',
+			'Flyer for Talks on Tap, fireside chats over dinner with Christian Butzke and Jason Morphew, Tuesday, December 8',
 		rsvp: 'https://luma.com/cpka97lp'
 	}
 ];
