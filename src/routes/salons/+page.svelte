@@ -11,16 +11,24 @@
 	// Prerendered at build time, then re-split in the browser so a salon that
 	// has ended moves to Past without waiting for a redeploy.
 	let now = $state(new Date());
-	onMount(() => (now = new Date()));
+	// Previews and local dev can show salons that have not reached `publishAt`.
+	let previewHost = $state(false);
+	let showScheduled = $state(false);
+	onMount(() => {
+		now = new Date();
+		previewHost = location.hostname === 'localhost' || location.hostname.endsWith('.vercel.app');
+	});
 
 	// Local wall-clock strings sort correctly as plain text, so compare against
 	// "now" expressed in Purdue time.
 	const stamp = $derived(now.toLocaleString('sv-SE', { timeZone: tz }).replace(' ', 'T').slice(0, 16));
+	const scheduled = $derived(salons.filter((s) => s.publishAt && s.publishAt > stamp));
+	const shown = $derived(showScheduled ? salons : salons.filter((s) => !scheduled.includes(s)));
 	const upcoming = $derived(
-		salons.filter((s) => s.end >= stamp).sort((a, b) => a.start.localeCompare(b.start))
+		shown.filter((s) => s.end >= stamp).sort((a, b) => a.start.localeCompare(b.start))
 	);
 	const past = $derived(
-		salons.filter((s) => s.end < stamp).sort((a, b) => b.start.localeCompare(a.start))
+		shown.filter((s) => s.end < stamp).sort((a, b) => b.start.localeCompare(a.start))
 	);
 
 	/** @param {string} local e.g. 2026-10-17T12:00 */
@@ -49,7 +57,6 @@
 			dates: `${compact(s.start)}/${compact(s.end)}`,
 			ctz: tz
 		});
-		if (s.location) q.set('location', s.location);
 		return `https://calendar.google.com/calendar/render?${q}`;
 	}
 
@@ -95,6 +102,17 @@
 <section class="sec">
 	<div class="wrap">
 		<h2 class="list-heading">Upcoming</h2>
+		{#if previewHost && scheduled.length}
+			<div class="preview-bar">
+				<p>
+					Preview only: {scheduled.length}
+					{scheduled.length === 1 ? 'event is' : 'events are'} hidden until go-live.
+				</p>
+				<button class="btn btn--outline" type="button" onclick={() => (showScheduled = !showScheduled)}>
+					{showScheduled ? 'Hide scheduled' : 'Show scheduled'}
+				</button>
+			</div>
+		{/if}
 		{#if upcoming.length}
 			<div class="events">
 				{#each upcoming as s (s.slug)}
@@ -106,18 +124,15 @@
 							<div class="when">
 								<span class="date">{day(s.start)}</span>
 								<span class="time">{time(s.start)}</span>
+								{#if s.publishAt && scheduled.includes(s)}
+									<span class="sched">Goes live {longDay(s.publishAt)}, {time(s.publishAt)} ET</span>
+								{/if}
 							</div>
 							<h3 class="event-title">{s.title}</h3>
-							{#if s.collab || s.location}
+							{#if s.collab}
 								<dl class="meta">
-									{#if s.location}
-										<dt>Where</dt>
-										<dd>{s.location}</dd>
-									{/if}
-									{#if s.collab}
-										<dt>Hosted with</dt>
-										<dd>{s.collab}</dd>
-									{/if}
+									<dt>Hosted with</dt>
+									<dd>{s.collab}</dd>
 								</dl>
 							{/if}
 							<p class="blurb">{s.blurb}</p>
@@ -275,6 +290,29 @@
 		font-size: 15px;
 	}
 
+	.sched {
+		font-size: 13px;
+		font-weight: 700;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--red);
+	}
+
+	.preview-bar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-4);
+		align-items: center;
+		justify-content: space-between;
+		padding: var(--space-4);
+		border: 1px dashed var(--text-dim);
+		font-size: 15px;
+	}
+
+	.preview-bar p {
+		margin: 0;
+	}
+
 	.event-title {
 		font-size: clamp(28px, 4vw, 44px);
 		line-height: 1.05;
@@ -289,9 +327,8 @@
 
 	.meta {
 		margin: 0;
-		display: grid;
-		grid-template-columns: max-content 1fr;
-		gap: var(--space-2) 16px;
+		display: flex;
+		gap: 16px;
 		font-size: 16px;
 		border-top: 1px solid var(--rule);
 		padding-top: var(--space-4);
