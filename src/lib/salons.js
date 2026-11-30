@@ -54,14 +54,14 @@ export const salons = [
 		slug: 'talks-on-tap',
 		title: 'Talks on Tap',
 		blurb:
-			'Fireside chats over dinner. Dr. Christian Butzke talks about the history of wine and Dr. Jason Morphew about the cognitive science of learning. Come with friends and take a break from the study grind. RSVP to get the address.',
+			'Join us for food and drinks while Dr. Christian Butzke talks about the history of wine and Dr. Jason Morphew about the cognitive science of learning. Come with friends and take a break from the study grind. RSVP to get the address.',
 		start: '2026-12-08T18:30',
 		end: '2026-12-08T20:30',
 		collab: null,
 		publishAt: '2026-11-30T18:00',
 		image: '/img/salon-talks-on-tap.webp',
 		imageAlt:
-			'Flyer for Talks on Tap, fireside chats over dinner with Christian Butzke and Jason Morphew, Tuesday, December 8',
+			'Flyer for Talks on Tap with Christian Butzke on the history of wine and Jason Morphew on the cognitive science of learning, Tuesday, December 8',
 		rsvp: 'https://luma.com/cpka97lp'
 	}
 ];
