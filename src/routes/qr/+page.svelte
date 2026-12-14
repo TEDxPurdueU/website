@@ -1,7 +1,6 @@
 <script>
 	import qrcode from 'qrcode-generator';
 	import NewShortLink from '$lib/components/NewShortLink.svelte';
-	import { save } from '$lib/download.js';
 	import { pages, ticketsUrl } from '$lib/nav.js';
 	import { absoluteUrl } from '$lib/seo.js';
 	import { shortLinks } from '$lib/shortlinks.js';
@@ -123,6 +122,18 @@
 	function added(name) {
 		links.push({ name, label: label(name.replaceAll('-', ' ')) });
 		choice = absoluteUrl(`/${name}`);
+	}
+
+	/**
+	 * @param {Blob} blob
+	 * @param {string} name
+	 */
+	function save(blob, name) {
+		const link = document.createElement('a');
+		link.href = URL.createObjectURL(blob);
+		link.download = name;
+		link.click();
+		setTimeout(() => URL.revokeObjectURL(link.href));
 	}
 
 	const downloadSvg = () => save(new Blob([code.svg], { type: 'image/svg+xml' }), `${fileName}.svg`);
