@@ -1,6 +1,7 @@
 <script>
 	import ComingSoon from '$lib/components/ComingSoon.svelte';
 	import Seo from '$lib/components/Seo.svelte';
+	import { ticketsUrl } from '$lib/nav.js';
 	import { site } from '$lib/seo.js';
 
 	const description =
@@ -12,7 +13,6 @@
 		{ label: 'Venue', value: 'Loeb Playhouse' }
 	];
 
-	const ticketsUrl = 'https://convocations.purdue.edu/event/tedxpurdue-unseen/';
 	const eventStructuredData = {
 		'@type': 'Event',
 		'@id': `${site.url}/2027-event#event`,

@@ -52,6 +52,9 @@ export const applicationUrl =
  */
 export const nominationUrl = 'https://forms.gle/6wbhGyCGho4Q4TYN8';
 
+/** Tickets for the main event, sold by Purdue. The event page and the QR tool both use it. */
+export const ticketsUrl = 'https://convocations.purdue.edu/event/tedxpurdue-unseen/';
+
 /**
  * Applications close at the end of September 9. Held as one absolute instant
  * (midnight Eastern, where the club is) rather than a bare calendar date, so
