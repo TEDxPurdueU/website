@@ -1,5 +1,6 @@
 <script>
 	import { onMount } from 'svelte';
+	import { save } from '$lib/download.js';
 	import { PASSWORD_SHA256 } from '$lib/linkspassword.js';
 	import { absoluteUrl, site } from '$lib/seo.js';
 	import { shortLinks } from '$lib/shortlinks.js';
@@ -213,18 +214,6 @@
 			if (!document.execCommand('copy')) return announce('Press Ctrl+C to copy');
 		}
 		announce('Copied');
-	}
-
-	/**
-	 * @param {Blob} blob
-	 * @param {string} name
-	 */
-	function save(blob, name) {
-		const link = document.createElement('a');
-		link.href = URL.createObjectURL(blob);
-		link.download = name;
-		link.click();
-		setTimeout(() => URL.revokeObjectURL(link.href));
 	}
 
 	const downloadSvg = () => save(new Blob([svg], { type: 'image/svg+xml' }), `${fileName}.svg`);

@@ -21,7 +21,7 @@ const GITHUB = process.env.GITHUB_API_URL || 'https://api.github.com';
 // never be reached (the real page wins) or would shadow a file.
 const RESERVED = new Set([
 	'apply', 'nominate', 'speak',
-	'links', 'team', 'salons', 'speakers', 'vision', 'sponsors', 'sponsor', '2027-event', 'coming-soon',
+	'links', 'qr', 'team', 'salons', 'speakers', 'vision', 'sponsors', 'sponsor', '2027-event', 'coming-soon',
 	'api', 'img', 'headshots', 'illustrations', 'index', '404'
 ]);
 
