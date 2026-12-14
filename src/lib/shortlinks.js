@@ -4,11 +4,11 @@ import created from './shortlinks.json';
 /**
  * Short links: tedxpurdueu.org/<slug> sends the visitor on to `url`. `what`
  * names the destination for the redirect page ("Taking you to the ...") and
- * for the link builder.
+ * for the QR tool.
  *
  * These three share a URL with a page of the site, so they are written here.
  * Every other short link lives in shortlinks.json, which the "New short link"
- * form on /links edits through api/shortlinks.js (it commits to GitHub and
+ * form on /qr edits through api/shortlinks.js (it commits to GitHub and
  * Vercel redeploys). Edit that file by hand if you prefer; `what` is optional
  * there and defaults to the slug.
  *

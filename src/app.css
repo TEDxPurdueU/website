@@ -235,6 +235,73 @@ p {
 	}
 }
 
+/* ---- Forms ------------------------------------------------------------- */
+
+.field {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	width: 100%;
+}
+
+/* 16px stops iOS zooming the page when a field is focused. The edge is
+   --text-faint rather than the lighter rules: a form field's border has to
+   reach 3:1 against the page to be seen at all. */
+.control {
+	width: 100%;
+	padding: var(--space-4);
+	font: inherit;
+	font-size: 16px;
+	color: var(--text);
+	background: var(--bg);
+	border: 1px solid var(--text-faint);
+	border-radius: var(--radius);
+}
+
+.control:hover,
+.control:focus {
+	border-color: var(--text);
+}
+
+select.control {
+	appearance: none;
+	padding-right: 44px;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 16px center;
+	background-size: 12px 8px;
+	cursor: pointer;
+}
+
+.hint {
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--text-dim);
+}
+
+/* Bold because red text under 18px is kept bold for legibility. */
+.error {
+	font-size: 14px;
+	font-weight: 700;
+	color: var(--red-accessible);
+}
+
+/* The site's .btn is built for links, so a <button> needs the native chrome
+   stripped. */
+button.btn {
+	font-family: inherit;
+	text-align: center;
+}
+
+button.btn--outline {
+	background: none;
+}
+
+.btn:disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+
 /* ---- Misc -------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {

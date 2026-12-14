@@ -4,6 +4,22 @@
  */
 export const UTM_KEYS = ['utm_source'];
 
+/** Common places a link or QR code ends up, offered as suggestions for the source. */
+export const SOURCES = ['flyer', 'instagram', 'email', 'linkedin', 'newsletter', 'poster'];
+
+/**
+ * Analytics counts `Spring Flyer` and `spring-flyer` as two different sources, so
+ * a source (and a short link's name) is forced to one shape: lowercase letters,
+ * numbers and single dashes.
+ *
+ * @param {string} text
+ */
+export const slug = (text) =>
+	text
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-|-$/g, '');
+
 const STORE = 'tedx_utm';
 
 /** Fallback for when storage is blocked: lasts until the page is reloaded. @type {Record<string, string>} */

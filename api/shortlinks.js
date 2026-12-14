@@ -1,5 +1,5 @@
 // The one piece of the site that is not static: a Vercel Function behind the
-// "New short link" form on /links. It adds a line to src/lib/shortlinks.json
+// "New short link" form on /qr. It adds a line to src/lib/shortlinks.json
 // through GitHub, and the push makes Vercel rebuild the site. The repo is the
 // database, so there is nothing else to run. On any other host the form simply
 // reports that it cannot be reached; the rest of the site is unaffected.
@@ -21,7 +21,7 @@ const GITHUB = process.env.GITHUB_API_URL || 'https://api.github.com';
 // never be reached (the real page wins) or would shadow a file.
 const RESERVED = new Set([
 	'apply', 'nominate', 'speak',
-	'links', 'qr', 'team', 'salons', 'speakers', 'vision', 'sponsors', 'sponsor', '2027-event', 'coming-soon',
+	'qr', 'team', 'salons', 'speakers', 'vision', 'sponsors', 'sponsor', '2027-event', 'coming-soon',
 	'api', 'img', 'headshots', 'illustrations', 'index', '404'
 ]);
 

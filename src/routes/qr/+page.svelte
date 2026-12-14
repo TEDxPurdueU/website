@@ -1,6 +1,11 @@
 <script>
 	import qrcode from 'qrcode-generator';
+	import NewShortLink from '$lib/components/NewShortLink.svelte';
 	import { save } from '$lib/download.js';
+	import { pages, ticketsUrl } from '$lib/nav.js';
+	import { absoluteUrl } from '$lib/seo.js';
+	import { shortLinks } from '$lib/shortlinks.js';
+	import { SOURCES, slug } from '$lib/utm.js';
 
 	// Read as text by the code's default; this makes accents and emoji survive too.
 	qrcode.stringToBytes = (text) => Array.from(new TextEncoder().encode(text));
@@ -11,13 +16,39 @@
 	// The blank border a scanner needs around the code, in modules.
 	const MARGIN = 4;
 
+	/** @param {string} what */
+	const label = (what) => what.charAt(0).toUpperCase() + what.slice(1);
+	// Short links come from the shared list, so a new one shows up here as soon as it is added.
+	const links = $state(shortLinks.map(({ slug: name, what }) => ({ name, label: label(what) })));
+
+	// What the code opens: a link picked from the list, or whatever is typed ('' means typed).
+	let choice = $state('');
 	let text = $state('https://tedxpurdueu.org');
+	let source = $state('');
 	// The color field starts at the same white (written plainly in the markup, because a bound value makes
 	// the browser warn while the page loads) and only ever reports changes back here.
 	let background = $state('#ffffff');
 	let transparent = $state(false);
+	let noLogo = $state(false);
 	let invertLogo = $state(false);
 	let status = $state('');
+
+	const base = $derived((choice || text).trim());
+	const tag = $derived(slug(source));
+
+	// The source rides along as ?utm_source=..., the one tag the site's analytics keep.
+	// Anything that is not a web link (plain text) is left as typed.
+	const data = $derived.by(() => {
+		if (!tag) return base;
+		try {
+			const link = new URL(base);
+			if (link.protocol !== 'https:' && link.protocol !== 'http:') return base;
+			link.searchParams.set('utm_source', tag);
+			return link.toString();
+		} catch {
+			return base;
+		}
+	});
 
 	/** Relative brightness, 0 (black) to 1 (white). @param {string} hex */
 	function brightness(hex) {
@@ -31,19 +62,19 @@
 	/**
 	 * Draws the code as an SVG measured in modules (the little squares). The logo needs
 	 * the highest error correction, and its square is knocked out of the code so the
-	 * scanner sees blank space there, not a logo over data.
+	 * scanner sees blank space there, not a logo over data. With no logo the code can use
+	 * a lower level, which makes it simpler to scan.
 	 */
 	const code = $derived.by(() => {
-		const data = text.trim();
 		if (!data) return { svg: '', error: '' };
 		try {
-			const qr = qrcode(0, 'H');
+			const qr = qrcode(0, noLogo ? 'M' : 'H');
 			qr.addData(data);
 			qr.make();
 			const count = qr.getModuleCount();
 			const total = count + MARGIN * 2;
-			// An odd number of modules, so the logo sits exactly in the middle.
-			const plate = Math.round(count * 0.25) | 1;
+			// An odd number of modules, so the logo sits exactly in the middle (none when there is no logo).
+			const plate = noLogo ? 0 : Math.round(count * 0.25) | 1;
 			const from = (count - plate) / 2;
 			const middle = total / 2;
 			// Black ink on a light background, white on a dark one.
@@ -68,10 +99,12 @@
 				`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" width="${size}" height="${size}">` +
 				(transparent ? '' : `<rect width="${total}" height="${total}" fill="${background}"/>`) +
 				`<path shape-rendering="crispEdges" fill="${ink}" d="${cells}"/>` +
-				(invertLogo
-					? `<rect x="${MARGIN + from}" y="${MARGIN + from}" width="${plate}" height="${plate}" fill="${RED}"/>`
-					: '') +
-				`<path fill="${mark}" transform="translate(${middle} ${middle}) scale(${scale}) translate(-16 -16)" d="${X_MARK}"/>` +
+				(noLogo
+					? ''
+					: (invertLogo
+							? `<rect x="${MARGIN + from}" y="${MARGIN + from}" width="${plate}" height="${plate}" fill="${RED}"/>`
+							: '') +
+						`<path fill="${mark}" transform="translate(${middle} ${middle}) scale(${scale}) translate(-16 -16)" d="${X_MARK}"/>`) +
 				'</svg>';
 			return { svg, error: '' };
 		} catch {
@@ -79,21 +112,18 @@
 		}
 	});
 
-	// Named after what it opens, e.g. tedx-qr-tedxpurdueu-org-apply.
+	// Named after what it opens, e.g. tedx-qr-tedxpurdueu-org-apply-flyer.
 	const fileName = $derived(
-		[
-			'tedx-qr',
-			text
-				.trim()
-				.toLowerCase()
-				.replace(/^https?:\/\/(www\.)?/, '')
-				.replace(/[^a-z0-9]+/g, '-')
-				.replace(/^-|-$/g, '')
-				.slice(0, 40)
-		]
+		['tedx-qr', slug(base.toLowerCase().replace(/^https?:\/\/(www\.)?/, '')).slice(0, 40), tag]
 			.filter(Boolean)
 			.join('-')
 	);
+
+	/** @param {string} name */
+	function added(name) {
+		links.push({ name, label: label(name.replaceAll('-', ' ')) });
+		choice = absoluteUrl(`/${name}`);
+	}
 
 	const downloadSvg = () => save(new Blob([code.svg], { type: 'image/svg+xml' }), `${fileName}.svg`);
 
@@ -119,7 +149,10 @@
 
 <svelte:head>
 	<title>QR code generator | TEDxPurdueU</title>
-	<meta name="description" content="Make a QR code with the TEDx X in the middle, for a flyer, slide or poster." />
+	<meta
+		name="description"
+		content="Make a QR code for a TEDxPurdueU link, with or without the TEDx X in the middle."
+	/>
 	<!-- A team tool, not a page for visitors: it is linked from nowhere and kept out of search. -->
 	<meta name="robots" content="noindex" />
 </svelte:head>
@@ -129,29 +162,80 @@
 		<div class="eyebrow">Tool</div>
 		<h1 class="page-title">QR codes</h1>
 		<p class="lede">
-			Turn a link into a QR code for a flyer, slide or poster. The TEDx X sits in the middle, and
-			you can download it as a PNG or an SVG.
+			Make a QR code for a flyer, slide or poster. Pick one of our links or type your own, add a
+			source to see what it brings in, and download it as a PNG or an SVG.
 		</p>
 	</div>
 </section>
 
 <section class="sec">
 	<div class="layout">
-		<div class="field input">
-			<label class="label" for="text">Link or text</label>
-			<textarea
-				id="text"
-				rows="4"
-				bind:value={text}
-				placeholder="https://tedxpurdueu.org"
-				autocomplete="off"
-				autocapitalize="none"
-				spellcheck="false"
-				aria-describedby="text-hint"
-			></textarea>
-			<p class="hint" id="text-hint">
-				Start a link with https:// so phones open it. The more you type, the busier the code gets.
-			</p>
+		<div class="stack input">
+			<div class="field">
+				<label class="label" for="destination">What should it open?</label>
+				<select id="destination" class="control" bind:value={choice}>
+					<option value="">Type your own link or text</option>
+					<optgroup label="Main event">
+						<option value={ticketsUrl}>Main event tickets (Purdue)</option>
+					</optgroup>
+					<optgroup label="Site pages">
+						{#each pages as page (page.href)}
+							<option value={absoluteUrl(page.href)}>{page.footerLabel}</option>
+						{/each}
+					</optgroup>
+					<optgroup label="Short links">
+						{#each links as link (link.name)}
+							<option value={absoluteUrl(`/${link.name}`)}>{link.label} (/{link.name})</option>
+						{/each}
+					</optgroup>
+				</select>
+			</div>
+
+			{#if !choice}
+				<div class="field">
+					<label class="label" for="text">Link or text</label>
+					<textarea
+						id="text"
+						class="control"
+						rows="4"
+						bind:value={text}
+						placeholder="https://tedxpurdueu.org"
+						autocomplete="off"
+						autocapitalize="none"
+						spellcheck="false"
+						aria-describedby="text-hint"
+					></textarea>
+					<p class="hint" id="text-hint">
+						Start a link with https:// so phones open it. The more you type, the busier the code gets.
+					</p>
+				</div>
+			{/if}
+
+			<div class="field">
+				<label class="label" for="source">Source</label>
+				<input
+					id="source"
+					class="control"
+					type="text"
+					list="source-options"
+					bind:value={source}
+					onblur={() => (source = slug(source))}
+					autocomplete="off"
+					autocapitalize="none"
+					spellcheck="false"
+					aria-describedby="source-hint"
+				/>
+				<datalist id="source-options">
+					{#each SOURCES as option (option)}
+						<option value={option}></option>
+					{/each}
+				</datalist>
+				<p class="hint" id="source-hint">
+					Optional. Where the code will live, like flyer or instagram. It is added to the link so
+					analytics can show which one brought people in. Only visits to tedxpurdueu.org are
+					counted, not the Purdue ticket page.
+				</p>
+			</div>
 		</div>
 
 		<div class="stack preview">
@@ -164,6 +248,9 @@
 					<p class="empty hint" class:error={code.error} role="status">{code.error || 'Type a link to see its QR code.'}</p>
 				{/if}
 			</div>
+			{#if code.svg && (choice || tag)}
+				<p class="encoded">{data}</p>
+			{/if}
 			<div class="actions">
 				<button type="button" class="btn btn--primary" onclick={downloadPng} disabled={!code.svg}>
 					Download PNG
@@ -178,7 +265,7 @@
 		</div>
 
 		<div class="stack options">
-			<h2 class="col-title">Options</h2>
+			<h2 class="section-title">Options</h2>
 
 			<div class="field">
 				<label class="label" for="background">Background color</label>
@@ -197,7 +284,12 @@
 			</label>
 
 			<label class="check">
-				<input type="checkbox" bind:checked={invertLogo} />
+				<input type="checkbox" bind:checked={noLogo} />
+				No logo in the center
+			</label>
+
+			<label class="check">
+				<input type="checkbox" bind:checked={invertLogo} disabled={noLogo} />
 				Invert logo color
 			</label>
 
@@ -207,6 +299,10 @@
 			</p>
 		</div>
 	</div>
+</section>
+
+<section class="sec more">
+	<NewShortLink oncreated={added} />
 </section>
 
 <style>
@@ -225,7 +321,11 @@
 		padding: var(--section-y) var(--gutter);
 	}
 
-	/* On a phone the preview follows the link field, so typing and seeing happen
+	.more {
+		border-top: 1px solid var(--rule);
+	}
+
+	/* On a phone the preview follows the link fields, so typing and seeing happen
 	   together; the options come after. */
 	.layout {
 		display: grid;
@@ -247,39 +347,14 @@
 		}
 	}
 
+	.input,
 	.preview,
 	.options {
 		gap: var(--space-5);
 	}
 
-	.col-title {
-		font-size: var(--title-size);
-		letter-spacing: -0.02em;
-	}
-
-	.field {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-2);
-		width: 100%;
-	}
-
-	/* 16px stops iOS zooming the page when a field is focused. */
-	textarea {
-		width: 100%;
-		padding: var(--space-4);
-		font: inherit;
-		font-size: 16px;
-		color: var(--text);
-		background: var(--bg);
-		border: 1px solid var(--text-faint);
-		border-radius: var(--radius);
+	textarea.control {
 		resize: vertical;
-	}
-
-	textarea:hover,
-	textarea:focus {
-		border-color: var(--text);
 	}
 
 	input[type='color'] {
@@ -300,10 +375,15 @@
 	.check {
 		display: flex;
 		align-items: center;
-		min-height: 44px;
 		gap: var(--space-3);
+		min-height: 44px;
 		font-size: 16px;
 		cursor: pointer;
+	}
+
+	.check:has(input:disabled) {
+		opacity: 0.4;
+		cursor: not-allowed;
 	}
 
 	.check input {
@@ -311,32 +391,6 @@
 		height: 20px;
 		margin: 0;
 		accent-color: var(--red);
-	}
-
-	.hint {
-		font-size: 14px;
-		line-height: 1.5;
-		color: var(--text-dim);
-	}
-
-	/* Bold because red text under 18px is kept bold for legibility. */
-	.error {
-		font-weight: 700;
-		color: var(--red-accessible);
-	}
-
-	button.btn {
-		font-family: inherit;
-		text-align: center;
-	}
-
-	button.btn--outline {
-		background: none;
-	}
-
-	.btn:disabled {
-		opacity: 0.4;
-		cursor: not-allowed;
 	}
 
 	.actions {
@@ -379,5 +433,14 @@
 		height: 100%;
 		padding: var(--space-5);
 		text-align: center;
+	}
+
+	/* The exact link inside the code, once a pick or a source has changed it. */
+	.encoded {
+		font-family: var(--mono);
+		font-size: 14px;
+		line-height: 1.55;
+		color: var(--text-dim);
+		overflow-wrap: anywhere;
 	}
 </style>
