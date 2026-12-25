@@ -9,7 +9,8 @@ printed on posters and sent in outreach emails, so they cannot be reprinted. Alw
   and rewrites in `vercel.json`.
 - `api/shortlinks.js` accepting more than it should: a destination that is not https or is our own
   domain, a slug that is already a page, a write outside `shortlinks.json`, or the `GITHUB_TOKEN`
-  or the password showing up in a response, a log or the client bundle.
+  or the password itself showing up in a response, a log or the client bundle (its SHA-256
+  hash is public by design).
 - A committed secret. The PostHog project key in `src/lib/analytics.js` is public by design, so
   do not flag it.
 - Anything that needs a server at runtime. The site stays fully prerendered and host-agnostic.

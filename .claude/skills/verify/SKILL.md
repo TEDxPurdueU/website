@@ -9,9 +9,9 @@ Works from a fresh clone, headless, with no secrets. The site is static, so ther
 
 2. **Serve the build.** Needs step 1 first, since it serves `build/`.
    ```
-   node_modules/.bin/vite preview --port 4173 --strictPort > /tmp/preview.log 2>&1 & PREVIEW=$!
+   node_modules/.bin/vite preview --port 4173 --strictPort > /tmp/preview.log 2>&1 & echo $! > /tmp/preview.pid
    ```
-   Stop it with `kill $PREVIEW` when done. `/sponsor` only works on Vercel (a rewrite in `vercel.json`), so locally open `/sponsor.pdf`.
+   Stop it when done with `kill $(cat /tmp/preview.pid)`. `/sponsor` only works on Vercel (a rewrite in `vercel.json`), so locally open `/sponsor.pdf`.
 
 3. **Look at what changed.** For each page the change touches:
    ```
