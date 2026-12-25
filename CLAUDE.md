@@ -8,7 +8,7 @@ been moved once, and the build should not need changing to move again.
 `bash scripts/check.sh` (about 10 s) must pass: 0 svelte-check errors and warnings, a clean build, and
 every short link built as a redirect page. The Stop hook runs it in cloud sessions, and
 `.claude/skills/verify/SKILL.md` shows how to see a change working. `.claude/settings.json`,
-`.claude/hooks/` and `scripts/check.sh` decide what passes, so Claude leaves them alone; if a
+`.claude/hooks/` and `scripts/check.sh` are the checks themselves, so Claude leaves them alone; if a
 check looks wrong, say so.
 
 ## Short links
