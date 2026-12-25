@@ -4,7 +4,12 @@
 
 # Only do this in a cloud session
 [ "$CLAUDE_CODE_REMOTE" = "true" ] || exit 0
-cd "$CLAUDE_PROJECT_DIR" || exit 2
+if [ ! -d "$CLAUDE_PROJECT_DIR" ]; then
+  # Nothing Claude can fix, so do not send it back
+  echo '{"systemMessage": "Stop hook skipped: CLAUDE_PROJECT_DIR is not set or not a folder"}'
+  exit 0
+fi
+cd "$CLAUDE_PROJECT_DIR" || exit 0
 
 # Your checks pass, so Claude can stop
 if bash scripts/check.sh > /tmp/check.log 2>&1 < /dev/null; then
