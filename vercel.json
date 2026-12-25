@@ -22,13 +22,13 @@
 		{
 			"source": "/(img|headshots|talks|sponsors|illustrations)/(.*)",
 			"headers": [
-				{ "key": "cache-control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
+				{ "key": "cache-control", "value": "public, max-age=3600" }
 			]
 		},
 		{
 			"source": "/sponsor(.pdf)?",
 			"headers": [
-				{ "key": "cache-control", "value": "public, max-age=3600, stale-while-revalidate=86400" }
+				{ "key": "cache-control", "value": "public, max-age=3600" }
 			]
 		}
 	]
