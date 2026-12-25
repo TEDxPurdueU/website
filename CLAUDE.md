@@ -4,27 +4,27 @@ Static SvelteKit site, fully prerendered via `@sveltejs/adapter-static`. No
 server runtime. Staying host-agnostic is deliberate — this project has already
 been moved once, and the build should not need changing to move again.
 
+## Before a PR
+`bash scripts/check.sh` (about 10 s) must pass: 0 svelte-check errors and warnings, a clean build, and
+every short link built as a redirect page. The Stop hook runs it in cloud sessions, and
+`.claude/skills/verify/SKILL.md` shows how to see a change working. `.claude/settings.json`,
+`.claude/hooks/` and `scripts/check.sh` decide what passes, so Claude leaves them alone; if a
+check looks wrong, say so.
+
 ## Short links
-`src/lib/shortlinks.js` lists them; one `[slug=shortlink]` route serves all of them as redirect
-pages (a real server redirect would skip the page, and then PostHog could not count the visit).
+One `[slug=shortlink]` route serves every short link as a redirect page (a real server redirect
+would skip the page, and then PostHog could not count the visit). They are printed on flyers and
+QR codes, so a broken one cannot be fixed after the fact.
 Most live in `src/lib/shortlinks.json`, which the "New short link" form on `/links` edits through
 `api/shortlinks.js`, a Vercel Function that commits to GitHub (needs `GITHUB_TOKEN` in Vercel; see
 the header of that file). It is the only non-static part of the site and is optional: on another
 host the form just reports that it cannot be reached.
 
-## Commands
-- `npm run dev` — dev server
-- `npm run build` — prerender to `build/`
-- `npm run check` — svelte-check; must be 0 errors, 0 warnings
-- `npm run images` — regenerate `static/img/` and `src/lib/gallery.js` from `_originals/`
-- `npm run headshots` — regenerate `static/headshots/` from `_originals/team/`
-
 ## Photos
-Raw camera files live in `_originals/` (gitignored, ~400MB). `npm run images`
-resizes each to a 1600px full and a 600px thumbnail, converts to WebP, bakes in
-EXIF rotation and strips metadata. It also generates `src/lib/gallery.js`, so
-adding a photo is: drop it in `_originals/`, run the script, commit. Never hand-edit
-`gallery.js`.
+Raw camera files live in `_originals/` (gitignored, ~400MB, so not in a fresh clone or a cloud
+session: `npm run images` and `npm run headshots` only run where it exists). Adding a photo is:
+drop it in `_originals/`, run `npm run images`, commit. That script wipes `static/img/` and
+generates `src/lib/gallery.js`, so never hand-edit either.
 
 Team headshots are separate: originals go in `_originals/team/<slug>.jpg` and
 `npm run headshots` writes one 600px square WebP per person to `static/headshots/`.
@@ -42,12 +42,12 @@ makes them, and they sit outside `static/img/` so `npm run images` does not wipe
 - Vercel project: tedx-website (scope `ion05s-projects`, id `prj_wC7GShhNISpgq1qPLcNySNlqKW3o`)
 - Deploy workflow: auto-deploy on push to main (Vercel git integration)
 - Deploy status command: `npx vercel ls tedx-website --scope ion05s-projects`
-- Merge method: squash
+- Merge method: rebase (Aayan's rule; no squash, no merge commits)
 - Project type: static web app
 - Post-deploy health check: `curl -sf https://tedxpurdueu.org -o /dev/null -w '%{http_code}'` → expect 200
 
 ### Custom deploy hooks
-- Pre-merge: `npm run check && npm run build`
+- Pre-merge: `bash scripts/check.sh`
 - Deploy trigger: automatic on push to main
 - Deploy status: poll production URL
 - Health check: https://tedxpurdueu.org (also verify https://www.tedxpurdueu.org)
