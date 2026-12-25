@@ -24,3 +24,6 @@ _originals/
 # regenerates this one, and Vercel would prefer it over the npm lockfile if it
 # ever landed — so it stays out of the repo.
 pnpm-lock.yaml
+
+# Claude Code: personal allow rules stay on the machine that made them
+.claude/settings.local.json

@@ -1,0 +1,41 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/on-stop.sh"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)",
+      "Bash(git reset *--hard*)",
+      "Bash(git checkout *-- *)",
+      "Bash(git checkout .*)",
+      "Bash(git checkout -f*)",
+      "Bash(git restore *)",
+      "Bash(git clean *)",
+      "Bash(git stash drop*)",
+      "Bash(git stash clear*)",
+      "Bash(vercel *env *)",
+      "Bash(vercel *rm *)",
+      "Bash(vercel *remove *)",
+      "Bash(npx *vercel* env *)",
+      "Bash(npx *vercel* rm *)",
+      "Bash(npx *vercel* remove *)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/.claude/settings*.json)",
+      "Edit(/scripts/check.sh)"
+    ]
+  }
+}

@@ -21,5 +21,5 @@ export const shortLinks = [
 	{ slug: 'apply', url: applicationUrl, what: 'application form' },
 	{ slug: 'nominate', url: nominationUrl, what: 'nomination form' },
 	{ slug: 'speak', url: nominationUrl, what: 'nomination form' },
-	...created.map(({ slug, url, what }) => ({ slug, url, what: what ?? slug.replaceAll('-', ' ') }))
+	...(/** @type {{ slug: string, url: string, what?: string }[]} */ (created)).map(({ slug, url, what }) => ({ slug, url, what: what ?? slug.replaceAll('-', ' ') }))
 ];
