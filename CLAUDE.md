@@ -63,6 +63,9 @@ certificate issuance.
   `.vercel/output` from `adapter-vercel`; this build emits `build/`, so the preset is off.
 - The dashboard still shows "SvelteKit" as the detected preset — `vercel.json` overrides it at build time.
 
+## Design decisions
+While implementing something, keep a running list of the taste and design decisions you run into that weren't in my prompt. Output them for me at the end, along with the other options you considered for each one.
+
 ## Skill routing
 
 When the user's request matches an available skill, invoke it via the Skill tool. When in doubt, invoke the skill.
