@@ -7,6 +7,9 @@
  * plus `line` (one short descriptor) and `photo` (a path under static/, such as
  * `/speakers/<slug>.webp`) if we have them. The page does the rest.
  *
+ * They are revealed one by one, starting from the last entry. The order and the
+ * clues below are placeholders until the team confirms them.
+ *
  * @type {{ clue: string, name?: string, line?: string, photo?: string }[]}
  */
 export const speakers = [

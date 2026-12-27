@@ -42,7 +42,8 @@ speaker's name, photo or identifying detail may land in it (code, comments, comm
 before their reveal day (Jan 25 to 30, 2027). Until then an entry has only a `clue`. To reveal one,
 edit that entry only: add `name`, plus `line` (one short descriptor) and `photo` if we have them.
 Photos go in `static/speakers/<slug>.webp`, portrait 4:5, added by hand (no `_originals/` script makes
-or wipes them); without one the tile shows initials. The heading changes itself once all six have names.
+or wipes them); without one the tile shows initials. The heading is just "Speakers". They are revealed one by one,
+starting from the last tile (order and clues still to be confirmed by the team).
 
 ## Deploy Configuration (configured by /setup-deploy)
 - Platform: Vercel
