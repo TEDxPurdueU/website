@@ -109,22 +109,43 @@
 			</div>
 			<h1>Unseen</h1>
 			<div class="facts">
-				<p>Saturday, February 27, 2027</p>
-				<p>2:00 PM</p>
-				<p class="where">Loeb Playhouse, West Lafayette</p>
+				<p>
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<rect x="3.5" y="5" width="17" height="15.5" />
+						<path d="M3.5 10h17M8 3v4M16 3v4" />
+					</svg>
+					Saturday, February 27, 2027
+				</p>
+				<p>
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<circle cx="12" cy="12" r="8.5" />
+						<path d="M12 7v5l3.5 2" />
+					</svg>
+					2:00 PM
+				</p>
+				<p class="where">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M12 21s-7-6.2-7-11.2a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
+						<circle cx="12" cy="9.8" r="2.6" />
+					</svg>
+					Loeb Playhouse, West Lafayette
+				</p>
 			</div>
 		</div>
 		<div class="stub" class:torn onanimationend={() => (torn = false)}>
 			<p class="admit-one">Admit <br />one</p>
-			<a
-				{...tickets}
-				class="btn btn--primary"
-				bind:this={heroButton}
-				onclick={(event) => {
-					torn = true;
-					countClick(event);
-				}}>Get tickets</a
-			>
+			<div class="buy">
+				<p class="from">From $12</p>
+				<a
+					{...tickets}
+					class="btn btn--primary"
+					bind:this={heroButton}
+					onclick={(event) => {
+						torn = true;
+						countClick(event);
+					}}>Get tickets</a
+				>
+			</div>
 		</div>
 	</div>
 </section>
@@ -151,12 +172,12 @@
 </section>
 
 <section class="know" aria-label="Group tickets">
-	<a class="link discount" href={GROUPS_URL} {...external}>Groups of 15 or more get a discount</a>
+	<a class="link discount" href={GROUPS_URL} {...external}>Groups of 10 or more get a discount</a>
 	<a {...tickets} class="btn btn--primary" bind:this={lastButton}>Get tickets</a>
 </section>
 
 <div class="bar" class:on={showBar}>
-	<p>Sat, Feb 27 · 2 PM</p>
+	<p>Sat, Feb 27 · 2 PM<br />From $12</p>
 	<a {...tickets} class="btn btn--primary">Get tickets</a>
 </div>
 
@@ -241,9 +262,36 @@
 	}
 
 	.facts p {
-		font-size: 20px;
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		font-size: clamp(17px, 1.4vw, 20px);
 		font-weight: 700;
 		line-height: 1.25;
+		letter-spacing: -0.01em;
+	}
+
+	/* Square ends and corners, to match the rest of the site. */
+	.facts svg {
+		flex: none;
+		width: 22px;
+		height: 22px;
+		fill: none;
+		stroke: var(--red);
+		stroke-width: 1.75;
+		stroke-linecap: square;
+		stroke-linejoin: miter;
+	}
+
+	.buy {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+	}
+
+	.from {
+		font-size: 17px;
+		font-weight: 700;
 		letter-spacing: -0.01em;
 	}
 
@@ -501,6 +549,14 @@
 			font-size: 22px;
 		}
 
+		.buy {
+			text-align: center;
+		}
+
+		.from {
+			font-size: 15px;
+		}
+
 		.stub .btn {
 			padding: 14px 16px;
 			font-size: 14px;
@@ -568,6 +624,16 @@
 
 		:global(html):has(.bar) {
 			scroll-padding-bottom: 80px;
+		}
+	}
+
+	@media (max-width: 520px) {
+		.facts {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.where {
+			grid-column: auto;
 		}
 	}
 
