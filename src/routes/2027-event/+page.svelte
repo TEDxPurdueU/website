@@ -6,7 +6,6 @@
 	import { speakers } from '$lib/speakers2027.js';
 
 	const TICKETS_URL = 'https://am.ticketmaster.com/purdue/buy/ism/VEVEWFBVMjc=';
-	const GROUPS_URL = 'https://convocations.purdue.edu/group-sales';
 
 	const description =
 		"TEDxPurdueU: Unseen 2027 will be held on 27th February at Loeb Playhouse. We'll be exploring ideas and recognizing speakers usually not in the spotlight.";
@@ -46,17 +45,11 @@
 	const external = { target: '_blank', rel: 'noopener noreferrer' };
 	const tickets = { ...external, href: TICKETS_URL, onclick: countClick, onauxclick: countClick };
 
-	const speakersTitle = speakers.every((speaker) => speaker.name)
-		? 'Six speakers, one afternoon'
-		: 'Speakers revealed Jan 25 to 30';
-
 	let torn = $state(false);
 	let showBar = $state(false);
 
 	/** @type {HTMLAnchorElement} */
 	let heroButton;
-	/** @type {HTMLAnchorElement} */
-	let lastButton;
 
 	/**
 	 * The layout only counts links to forms, so ticket clicks are counted here
@@ -76,18 +69,11 @@
 	}
 
 	onMount(() => {
-		// The phone bar shows only while neither of the page's own ticket buttons does.
-		const visible = new Set([heroButton]);
-		const observer = new IntersectionObserver((entries) => {
-			for (const { target, isIntersecting } of entries) {
-				const button = /** @type {HTMLAnchorElement} */ (target);
-				if (isIntersecting) visible.add(button);
-				else visible.delete(button);
-			}
-			showBar = visible.size === 0;
+		// The phone bar shows once the ticket's own button has scrolled out of view.
+		const observer = new IntersectionObserver(([entry]) => {
+			showBar = !entry.isIntersecting;
 		});
 		observer.observe(heroButton);
-		observer.observe(lastButton);
 		return () => observer.disconnect();
 	});
 </script>
@@ -128,7 +114,7 @@
 						<path d="M12 21s-7-6.2-7-11.2a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" />
 						<circle cx="12" cy="9.8" r="2.6" />
 					</svg>
-					Loeb Playhouse, West Lafayette
+					Loeb Playhouse
 				</p>
 			</div>
 		</div>
@@ -148,7 +134,7 @@
 </section>
 
 <section class="speakers" aria-labelledby="speakers-title">
-	<h2 id="speakers-title">{speakersTitle}</h2>
+	<h2 id="speakers-title">Speakers</h2>
 	<ul>
 		{#each speakers as { clue, name, line, photo }, i (clue)}
 			<li>
@@ -166,11 +152,6 @@
 			</li>
 		{/each}
 	</ul>
-</section>
-
-<section class="know" aria-label="Group tickets">
-	<a class="link discount" href={GROUPS_URL} {...external}>Groups of 10 or more get a discount</a>
-	<a {...tickets} class="btn btn--primary" bind:this={lastButton}>Get tickets</a>
 </section>
 
 <div class="bar" class:on={showBar}>
@@ -249,10 +230,11 @@
 		letter-spacing: -0.055em;
 	}
 
+	/* Each fact is an icon and its text, close together; the facts sit well apart. */
 	.facts {
-		display: grid;
-		grid-template-columns: auto auto minmax(0, 1fr);
-		gap: var(--space-5);
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-3) var(--space-7);
 		margin: 0;
 		padding-top: 20px;
 		border-top: 1px solid var(--text-muted);
@@ -312,19 +294,6 @@
 		font-weight: 700;
 		line-height: 0.98;
 		letter-spacing: -0.03em;
-	}
-
-	.link {
-		font-size: 14px;
-		color: var(--text-muted);
-		text-decoration: underline;
-		text-decoration-color: var(--red);
-		text-decoration-thickness: 2px;
-		text-underline-offset: 4px;
-	}
-
-	.link:hover {
-		color: var(--text);
 	}
 
 	/* Decoration only: it runs beside the link, which the browser follows at once.
@@ -424,31 +393,6 @@
 		text-wrap: pretty;
 	}
 
-	/* ---- The group line and the last button, in one row ---- */
-	.know {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--space-6);
-		margin: 0 var(--gutter);
-		padding: var(--space-5) 0 var(--space-7);
-		border-top: 2px solid var(--text);
-	}
-
-	/* A 44px tap target that takes up no more room than the text. */
-	.discount {
-		display: inline-block;
-		margin: -10px 0;
-		padding: 14px 0;
-		font-size: 17px;
-	}
-
-	.know .btn {
-		padding: 18px 40px;
-		font-size: 16px;
-		text-align: center;
-	}
-
 	.bar {
 		display: none;
 	}
@@ -467,16 +411,11 @@
 		}
 
 		.facts {
-			grid-template-columns: 1fr auto;
-			gap: var(--space-3) 20px;
+			column-gap: var(--space-6);
 		}
 
 		.facts p {
 			font-size: 17px;
-		}
-
-		.where {
-			grid-column: 1 / -1;
 		}
 
 		ul {
@@ -549,17 +488,6 @@
 			gap: var(--space-5) var(--space-3);
 		}
 
-		.know {
-			flex-direction: column;
-			align-items: stretch;
-			gap: var(--space-4);
-			margin: 0 var(--space-4);
-		}
-
-		.know .btn {
-			margin-top: var(--space-3);
-		}
-
 		.bar {
 			position: fixed;
 			inset: auto 0 0;
@@ -607,19 +535,11 @@
 
 	@media (max-width: 520px) {
 		.facts {
-			grid-template-columns: minmax(0, 1fr);
-		}
-
-		.where {
-			grid-column: auto;
+			flex-direction: column;
 		}
 	}
 
 	@media (max-width: 380px) {
-		.facts {
-			column-gap: var(--space-3);
-		}
-
 		.facts p {
 			font-size: 15px;
 		}
