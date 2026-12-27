@@ -36,6 +36,14 @@ The 2026 Student Speaker Competition talk photos live in `static/talks/` (portra
 of the YouTube thumbnails, listed in `src/routes/speakers/+page.svelte`). No script
 makes them, and they sit outside `static/img/` so `npm run images` does not wipe them.
 
+## Unseen 2027 speakers
+`src/lib/speakers2027.js` feeds the six tiles on `/2027-event`. This repo is public, so no
+speaker's name, photo or identifying detail may land in it (code, comments, commits, branches or PRs)
+before their reveal day (Jan 25 to 30, 2027). Until then an entry has only a `clue`. To reveal one,
+edit that entry only: add `name`, plus `line` (one short descriptor) and `photo` if we have them.
+Photos go in `static/speakers/<slug>.webp`, portrait 4:5, added by hand (no `_originals/` script makes
+or wipes them); without one the tile shows initials. The heading changes itself once all six have names.
+
 ## Deploy Configuration (configured by /setup-deploy)
 - Platform: Vercel
 - Production URL: https://tedxpurdueu.org
