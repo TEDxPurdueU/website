@@ -12,8 +12,8 @@
 export const speakers = [
 	{ clue: 'A voice that shaped culture' },
 	{ clue: 'From the frontiers of science and technology' },
-	{ clue: 'A quiet, radical way of thinking' },
 	{ clue: 'An idea ahead of its time' },
+	{ clue: 'A quiet, radical way of thinking' },
 	{ clue: 'The people behind the work' },
 	{ clue: 'The Student Speaker Competition winner' }
 ];
