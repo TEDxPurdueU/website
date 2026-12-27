@@ -6,7 +6,6 @@
 	import { speakers } from '$lib/speakers2027.js';
 
 	const TICKETS_URL = 'https://am.ticketmaster.com/purdue/buy/ism/VEVEWFBVMjc=';
-	const DETAILS_URL = 'https://convocations.purdue.edu/event/tedxpurdue-unseen/';
 	const GROUPS_URL = 'https://convocations.purdue.edu/group-sales';
 
 	const description =
@@ -51,8 +50,6 @@
 		? 'Six speakers, one afternoon'
 		: 'Speakers revealed Jan 25 to 30';
 
-	/** Days until the event, or null until the browser has worked it out. @type {number | null} */
-	let days = $state(null);
 	let torn = $state(false);
 	let showBar = $state(false);
 
@@ -79,13 +76,6 @@
 	}
 
 	onMount(() => {
-		// Calendar days in West Lafayette, whatever the visitor's own time zone. Counted here
-		// because the page is prerendered and a build-time number would go stale.
-		const today = new Date().toLocaleDateString('en-CA', {
-			timeZone: 'America/Indiana/Indianapolis'
-		});
-		days = Math.round((Date.parse('2027-02-27') - Date.parse(today)) / 864e5);
-
 		// The phone bar shows only while neither of the page's own ticket buttons does.
 		const visible = new Set([heroButton]);
 		const observer = new IntersectionObserver((entries) => {
@@ -116,47 +106,27 @@
 		<div class="pass">
 			<div class="brand">
 				<img src="/logo-light.png" alt="TEDxPurdueU" width="1275" height="151" />
-				<span>x = independently organized TED event</span>
 			</div>
-			<div>
-				<h1>Unseen</h1>
-				<p class="tagline">The work nobody claps for.</p>
-			</div>
-			<div>
-				<div class="facts">
-					<p>Saturday, February 27, 2027</p>
-					<p>2:00 PM</p>
-					<p class="where">Loeb Playhouse, West Lafayette</p>
-				</div>
-				<div class="buy">
-					<a
-						{...tickets}
-						class="btn btn--primary"
-						bind:this={heroButton}
-						onclick={(event) => {
-							torn = true;
-							countClick(event);
-						}}>Get tickets</a
-					>
-					<p class="price"><b>$12 to $17</b> <span>General admission</span></p>
-				</div>
+			<h1>Unseen</h1>
+			<div class="facts">
+				<p>Saturday, February 27, 2027</p>
+				<p>2:00 PM</p>
+				<p class="where">Loeb Playhouse, West Lafayette</p>
 			</div>
 		</div>
-		<div class="stub" class:torn>
+		<div class="stub" class:torn onanimationend={() => (torn = false)}>
 			<p class="admit-one">Admit <br />one</p>
-			<!-- Blank lines hold the space until the number is known, and once the event is over. -->
-			<p class="days">
-				{#if days === 0}
-					<b class="today">Today</b>
-				{:else if days !== null && days > 0}
-					<b>{days}</b> <span>{days === 1 ? 'day' : 'days'} left</span>
-				{:else}
-					<b>&nbsp;</b> <span>&nbsp;</span>
-				{/if}
-			</p>
+			<a
+				{...tickets}
+				class="btn btn--primary"
+				bind:this={heroButton}
+				onclick={(event) => {
+					torn = true;
+					countClick(event);
+				}}>Get tickets</a
+			>
 		</div>
 	</div>
-	<a class="link details" href={DETAILS_URL} {...external}>Event details on Purdue Convocations</a>
 </section>
 
 <section class="speakers" aria-labelledby="speakers-title">
@@ -180,29 +150,13 @@
 	</ul>
 </section>
 
-<section class="know" aria-label="Before you come">
-	<div>
-		<h2>Parking</h2>
-		<p>Grant Street Garage</p>
-	</div>
-	<div>
-		<h2>Accessibility</h2>
-		<p>Choose "Show accessible tickets" at checkout.<br />No elevators to the balconies.</p>
-	</div>
-	<div>
-		<h2>Groups of 15+</h2>
-		<a
-			class="link discount"
-			href={GROUPS_URL}
-			{...external}
-			aria-label="Get a discount for groups of 15 or more">Get a discount</a
-		>
-	</div>
+<section class="know" aria-label="Group tickets">
+	<a class="link discount" href={GROUPS_URL} {...external}>Groups of 15 or more get a discount</a>
 	<a {...tickets} class="btn btn--primary" bind:this={lastButton}>Get tickets</a>
 </section>
 
 <div class="bar" class:on={showBar}>
-	<p>Sat, Feb 27 · 2 PM<br />$12 to $17</p>
+	<p>Sat, Feb 27 · 2 PM</p>
 	<a {...tickets} class="btn btn--primary">Get tickets</a>
 </div>
 
@@ -215,7 +169,7 @@
 
 	.ticket {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) clamp(200px, 21vw, 280px);
+		grid-template-columns: minmax(0, 1fr) clamp(240px, 22vw, 300px);
 	}
 
 	.pass,
@@ -223,6 +177,7 @@
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
+		gap: var(--space-5);
 		background: var(--text);
 		color: var(--bg);
 		mask-composite: intersect;
@@ -231,7 +186,7 @@
 	/* Real holes: half of each perforation is cut from either side of the tear
 	   line, plus one larger notch at each end of it. */
 	.pass {
-		padding: 40px var(--space-7);
+		padding: 40px var(--space-6) 40px var(--space-7);
 		mask-image:
 			radial-gradient(circle 4px at 100% 50%, #0000 96%, #000),
 			radial-gradient(circle 16px at 100% 0, #0000 98%, #000),
@@ -269,29 +224,18 @@
 		height: 22px;
 	}
 
-	.brand span {
-		font-size: 13px;
-		color: var(--border-strong);
-	}
-
 	h1 {
-		margin: 36px 0 0 -0.05em; /* optical: lines the U up with the copy below */
+		margin: 0 0 0 -0.05em; /* optical: lines the U up with the copy below */
 		font-size: clamp(92px, 17.2vw, 252px);
 		line-height: 0.8;
 		letter-spacing: -0.055em;
 	}
 
-	.tagline {
-		margin-top: 28px;
-		font-size: clamp(18px, 1.9vw, 26px);
-		letter-spacing: -0.01em;
-	}
-
 	.facts {
 		display: grid;
-		grid-template-columns: 1.5fr 0.8fr 1.5fr;
+		grid-template-columns: auto auto minmax(0, 1fr);
 		gap: var(--space-5);
-		margin: var(--space-6) 0 28px;
+		margin: 0;
 		padding-top: 20px;
 		border-top: 1px solid var(--text-muted);
 	}
@@ -303,20 +247,17 @@
 		letter-spacing: -0.01em;
 	}
 
-	.buy {
-		display: flex;
-		align-items: center;
-		gap: var(--space-5);
-	}
-
-	.buy .btn {
-		padding: 20px 52px;
-		font-size: 17px;
+	.stub .btn {
+		display: block;
+		padding: 18px 12px;
+		font-size: 15px;
+		text-align: center;
+		white-space: nowrap;
 	}
 
 	/* The site's black hover would vanish on the black ticket. */
 	@media (hover: hover) {
-		.buy .btn:hover {
+		.stub .btn:hover {
 			background: var(--bg);
 			border-color: var(--bg);
 			color: var(--text);
@@ -332,42 +273,11 @@
 		}
 	}
 
-	.price b {
-		display: block;
-		font-size: 24px;
-		line-height: 1.15;
-		letter-spacing: -0.02em;
-	}
-
-	.price span {
-		font-size: 14px;
-		color: var(--border-strong);
-	}
-
 	.admit-one {
 		font-size: 34px;
 		font-weight: 700;
 		line-height: 0.98;
 		letter-spacing: -0.03em;
-	}
-
-	.days b {
-		display: block;
-		margin: 0 0 var(--space-4) -0.04em;
-		font-size: clamp(96px, 10.5vw, 148px);
-		line-height: 0.8;
-		letter-spacing: -0.06em;
-	}
-
-	/* A word, so it needs a size that fits the stub. */
-	.days .today {
-		margin-bottom: 0;
-		font-size: clamp(52px, 5.4vw, 72px);
-	}
-
-	.days span {
-		font-size: 20px;
-		font-weight: 700;
 	}
 
 	.link {
@@ -383,41 +293,29 @@
 		color: var(--text);
 	}
 
-	.details {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		margin-top: var(--space-3);
-	}
-
-	/* Decoration only: it runs beside the link, which the browser follows at once. */
+	/* Decoration only: it runs beside the link, which the browser follows at once.
+	   The button sits on the stub, so the stub swings back to rest when it is done. */
 	@media (prefers-reduced-motion: no-preference) {
 		.torn {
-			animation: tear 0.4s cubic-bezier(0.3, 0, 0.2, 1) forwards;
+			animation: tear 0.6s cubic-bezier(0.3, 0, 0.2, 1);
 		}
 	}
 
 	@keyframes tear {
-		25% {
+		30% {
 			transform: translate(2px, 0) rotate(1.6deg);
 		}
-		65% {
+		60% {
 			transform: translate(24px, 8px) rotate(5deg);
-		}
-		100% {
-			transform: translate(16px, 6px) rotate(3deg);
 		}
 	}
 
 	@keyframes tear-down {
-		25% {
+		30% {
 			transform: translate(0, 2px) rotate(-1deg);
 		}
-		65% {
+		60% {
 			transform: translate(0, 14px) rotate(-3deg);
-		}
-		100% {
-			transform: translate(0, 9px) rotate(-1.6deg);
 		}
 	}
 
@@ -492,27 +390,15 @@
 		text-wrap: pretty;
 	}
 
-	/* ---- Practical facts and the last button, in one row ---- */
+	/* ---- The group line and the last button, in one row ---- */
 	.know {
-		display: grid;
-		grid-template-columns: 1fr 1.5fr 1fr auto;
-		align-items: start;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
 		gap: var(--space-6);
 		margin: 0 var(--gutter);
 		padding: var(--space-5) 0 var(--space-7);
 		border-top: 2px solid var(--text);
-	}
-
-	.know h2 {
-		font-size: 17px;
-		letter-spacing: -0.01em;
-	}
-
-	.know p {
-		margin-top: var(--space-1);
-		font-size: 15px;
-		line-height: 1.5;
-		color: var(--text-dim);
 	}
 
 	/* A 44px tap target that takes up no more room than the text. */
@@ -520,7 +406,7 @@
 		display: inline-block;
 		margin: -10px 0;
 		padding: 14px 0;
-		font-size: 15px;
+		font-size: 17px;
 	}
 
 	.know .btn {
@@ -561,14 +447,6 @@
 
 		ul {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
-		}
-
-		.know {
-			grid-template-columns: 1fr 1.4fr 1fr;
-		}
-
-		.know .btn {
-			grid-column: 1 / -1;
 		}
 	}
 
@@ -611,68 +489,21 @@
 			height: 16px;
 		}
 
-		.brand span {
-			font-size: 12px;
-		}
-
 		h1 {
-			margin-top: var(--space-5);
 			font-size: 23.4vw;
 		}
 
-		.tagline {
-			margin-top: 18px;
-			font-size: 18px;
-		}
-
 		.facts {
-			margin: 18px 0;
 			padding-top: 14px;
-		}
-
-		.buy {
-			flex-direction: column-reverse;
-			align-items: stretch;
-			gap: 14px;
-			text-align: center;
-		}
-
-		.price {
-			display: flex;
-			align-items: baseline;
-			gap: 10px;
-		}
-
-		.price b {
-			font-size: 22px;
 		}
 
 		.admit-one {
 			font-size: 22px;
 		}
 
-		.admit-one br {
-			display: none;
-		}
-
-		.days {
-			display: flex;
-			align-items: center;
-			gap: 10px;
-		}
-
-		.days b,
-		.days .today {
-			margin: 0;
-			font-size: 48px;
-		}
-
-		.days span {
-			font-size: 16px;
-		}
-
-		.details {
-			margin-top: var(--space-2);
+		.stub .btn {
+			padding: 14px 16px;
+			font-size: 14px;
 		}
 
 		.speakers {
@@ -685,7 +516,8 @@
 		}
 
 		.know {
-			grid-template-columns: minmax(0, 1fr);
+			flex-direction: column;
+			align-items: stretch;
 			gap: var(--space-4);
 			margin: 0 var(--space-4);
 		}
