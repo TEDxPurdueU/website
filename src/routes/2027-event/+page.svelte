@@ -48,7 +48,7 @@
 	const tickets = { ...external, href: TICKETS_URL, onclick: countClick, onauxclick: countClick };
 
 	const speakersTitle = speakers.every((speaker) => speaker.name)
-		? 'Six talks, up to 18 minutes each'
+		? 'Six speakers, one afternoon'
 		: 'Speakers revealed Jan 25 to 30';
 
 	/** Days until the event, or null until the browser has worked it out. @type {number | null} */
