@@ -134,18 +134,15 @@
 		</div>
 		<div class="stub" class:torn onanimationend={() => (torn = false)}>
 			<p class="admit-one">Admit <br />one</p>
-			<div class="buy">
-				<p class="from">From $12</p>
-				<a
-					{...tickets}
-					class="btn btn--primary"
-					bind:this={heroButton}
-					onclick={(event) => {
-						torn = true;
-						countClick(event);
-					}}>Get tickets</a
-				>
-			</div>
+			<a
+				{...tickets}
+				class="btn btn--primary"
+				bind:this={heroButton}
+				onclick={(event) => {
+					torn = true;
+					countClick(event);
+				}}>Get tickets</a
+			>
 		</div>
 	</div>
 </section>
@@ -177,7 +174,7 @@
 </section>
 
 <div class="bar" class:on={showBar}>
-	<p>Sat, Feb 27 · 2 PM<br />From $12</p>
+	<p>Sat, Feb 27 · 2 PM</p>
 	<a {...tickets} class="btn btn--primary">Get tickets</a>
 </div>
 
@@ -283,17 +280,6 @@
 		stroke-linejoin: miter;
 	}
 
-	.buy {
-		display: flex;
-		flex-direction: column;
-		gap: var(--space-2);
-	}
-
-	.from {
-		font-size: 17px;
-		font-weight: 700;
-		letter-spacing: -0.01em;
-	}
 
 	.stub .btn {
 		display: block;
@@ -547,14 +533,6 @@
 
 		.admit-one {
 			font-size: 22px;
-		}
-
-		.buy {
-			text-align: center;
-		}
-
-		.from {
-			font-size: 15px;
 		}
 
 		.stub .btn {
