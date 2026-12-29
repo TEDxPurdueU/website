@@ -463,8 +463,9 @@
 			height: 16px;
 		}
 
+		/* Sized from the ticket, not the window: a scrollbar takes width the window units count. */
 		h1 {
-			font-size: 23.4vw;
+			font-size: 28.5cqw;
 		}
 
 		.facts {
