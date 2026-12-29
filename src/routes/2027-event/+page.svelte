@@ -185,6 +185,7 @@
 	/* Real holes: half of each perforation is cut from either side of the tear
 	   line, plus one larger notch at each end of it. */
 	.pass {
+		container-type: inline-size; /* so the word below can be sized from the ticket, not the window */
 		padding: 40px var(--space-6) 40px var(--space-7);
 		mask-image:
 			radial-gradient(circle 4px at 100% 50%, #0000 96%, #000),
@@ -223,9 +224,12 @@
 		height: 22px;
 	}
 
+	/* The word is about 3.4em wide. Sizing it from the ticket's own width leaves the same
+	   clear space before the tear line at every window width (the window width could not:
+	   the stub is a different share of it at each size, and "Unseen" nearly touched the line). */
 	h1 {
 		margin: 0 0 0 -0.05em; /* optical: lines the U up with the copy below */
-		font-size: clamp(92px, 17.2vw, 252px);
+		font-size: min(252px, calc((100cqw - clamp(40px, 9cqw, 76px)) / 3.4));
 		line-height: 0.8;
 		letter-spacing: -0.055em;
 	}
@@ -404,10 +408,6 @@
 
 		.stub {
 			padding: var(--space-6) var(--space-5);
-		}
-
-		h1 {
-			font-size: 15.6vw;
 		}
 
 		.facts {
