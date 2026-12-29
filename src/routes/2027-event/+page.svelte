@@ -434,7 +434,8 @@
 		}
 
 		.pass {
-			padding: 20px 20px var(--space-5);
+			gap: var(--space-6);
+			padding: var(--space-6) var(--space-5) var(--space-7);
 			mask-image:
 				radial-gradient(circle 4px at 50% 100%, #0000 96%, #000),
 				radial-gradient(circle 15px at 0 100%, #0000 98%, #000),
@@ -445,7 +446,7 @@
 		.stub {
 			flex-direction: row;
 			align-items: center;
-			padding: 20px;
+			padding: var(--space-6) var(--space-5);
 			transform-origin: 100% 0;
 			mask-image:
 				radial-gradient(circle 4px at 50% 0, #0000 96%, #000),
@@ -467,7 +468,7 @@
 		}
 
 		.facts {
-			padding-top: 14px;
+			padding-top: var(--space-5);
 		}
 
 		.admit-one {
@@ -536,6 +537,7 @@
 	@media (max-width: 520px) {
 		.facts {
 			flex-direction: column;
+			row-gap: var(--space-4);
 		}
 	}
 
