@@ -395,16 +395,17 @@
 		overflow-x: clip; /* the torn stub swings past the edge */
 	}
 
-	/* Capped by the window's height so the ticket, button included, fits on the first
-	   screen of a laptop: 357px is the header plus the part of the ticket below the photo. */
+	/* The bar is clear over the photo, so the photo runs to the top of the window. It is
+	   capped by the window's height so the ticket, button included, fits the first screen
+	   of a laptop: 265px is the ticket's height less the part that overlaps the photo. */
 	.stage__photo {
 		display: block;
 		width: 100%;
 		height: auto;
 		aspect-ratio: 16 / 8;
-		max-height: max(320px, calc(100svh - 357px));
+		max-height: max(380px, calc(100svh - 265px));
 		object-fit: cover;
-		object-position: 50% 78%; /* keeps the team and the TEDx letters in frame */
+		object-position: 50% 72%; /* heads, the TEDx letters and PurdueU stay above the ticket */
 	}
 
 	/* The ticket overlaps the photo's lower edge. */
@@ -420,15 +421,18 @@
 		}
 	}
 
+	/* Phones: a tall crop of the photo, as high as the window allows while the ticket's
+	   button still fits (395px is the ticket's height less its overlap, plus a margin). */
 	@media (max-width: 720px) {
-		/* Same idea as above for a phone: 460px is the header plus the ticket's height, less the overlap. */
 		.stage__photo {
-			aspect-ratio: 1;
-			max-height: max(220px, calc(100svh - 460px));
+			aspect-ratio: auto;
+			max-height: none;
+			height: clamp(340px, calc(100svh - 395px), 560px);
+			object-position: 45% 50%;
 		}
 
 		.stage__ticket {
-			margin: -72px var(--space-4) 0;
+			margin: -48px var(--space-4) 0;
 		}
 	}
 

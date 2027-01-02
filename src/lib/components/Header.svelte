@@ -33,6 +33,23 @@
 	const pathname = $derived(page.url.pathname);
 
 	/**
+	 * The homepage opens on a full-bleed photo, so its bar starts clear and floats
+	 * over it. It turns solid as soon as the page scrolls, and while the phone menu
+	 * is open, so the links never sit on a busy picture or on the white sections.
+	 */
+	const overlay = $derived(pathname === '/');
+	let scrolled = $state(false);
+	const clear = $derived(overlay && !scrolled && !open);
+
+	$effect(() => {
+		if (!overlay) return;
+		const update = () => (scrolled = window.scrollY > 16);
+		update();
+		window.addEventListener('scroll', update, { passive: true });
+		return () => window.removeEventListener('scroll', update);
+	});
+
+	/**
 	 * Client-side routing never reloads the page, so a panel left open would sit
 	 * on top of the destination. Depending on the pathname is what subscribes
 	 * this effect to navigation — a menu link, the logo, a back gesture.
@@ -110,9 +127,12 @@
 
 <svelte:window onkeydown={onKeydown} />
 
-<header bind:offsetHeight={headerHeight}>
+<header bind:offsetHeight={headerHeight} class:overlay class:clear>
 	<a href="/" class="logo" aria-label="TEDxPurdueU — home">
-		<img src="/logo-dark.png" alt="TEDxPurdueU" width="1275" height="151" />
+		<img class="logo-dark" src="/logo-dark.png" alt="TEDxPurdueU" width="1275" height="151" />
+		{#if overlay}
+			<img class="logo-light" src="/logo-light.png" alt="" width="1275" height="151" />
+		{/if}
 	</a>
 	<nav class="nav" aria-label="Primary">
 		{#each pages as item (item.href)}
@@ -223,9 +243,45 @@
 		border-bottom: 1px solid var(--rule);
 	}
 
+	/* Homepage: out of the flow, so the photo starts at the very top of the page. */
+	header.overlay {
+		position: fixed;
+		left: 0;
+		right: 0;
+		transition:
+			background-color 0.2s ease,
+			border-color 0.2s ease;
+	}
+
+	/* Clear over the photo: light logo and links, and a soft dark fade behind them. */
+	header.clear {
+		background: none;
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+		border-bottom-color: transparent;
+	}
+
+	header.clear::before {
+		content: '';
+		position: absolute;
+		inset: 0 0 -32px;
+		z-index: -1;
+		background: linear-gradient(rgb(0 0 0 / 0.6), transparent);
+		pointer-events: none;
+	}
+
 	.logo {
 		display: block;
 		flex-shrink: 0;
+	}
+
+	.logo .logo-light,
+	.clear .logo .logo-dark {
+		display: none;
+	}
+
+	.clear .logo .logo-light {
+		display: block;
 	}
 
 	.logo img {
@@ -458,6 +514,32 @@
 		font-weight: 400;
 		letter-spacing: 0.08em;
 		color: var(--text-faint);
+	}
+
+	.clear .nav-link {
+		color: rgb(255 255 255 / 0.86);
+	}
+
+	.clear .nav-link:hover,
+	.clear .nav-link.active {
+		color: #fff;
+	}
+
+	.clear .socials {
+		border-left-color: rgb(255 255 255 / 0.4);
+	}
+
+	.clear .social {
+		color: #fff;
+	}
+
+	.clear .social:hover {
+		color: var(--red);
+	}
+
+	.clear .toggle {
+		color: #fff;
+		border-color: rgb(255 255 255 / 0.6);
 	}
 
 	/* Between the breakpoint and roughly 1200px the row fits, but only just.
