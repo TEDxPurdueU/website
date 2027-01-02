@@ -2,6 +2,7 @@
 	import Placeholder from '$lib/components/Placeholder.svelte';
 	import Lightbox from '$lib/components/Lightbox.svelte';
 	import Seo from '$lib/components/Seo.svelte';
+	import Ticket from '$lib/components/Ticket.svelte';
 	import { gallery as galleryPhotos } from '$lib/gallery.js';
 	import { site } from '$lib/seo.js';
 	import { socials } from '$lib/nav.js';
@@ -31,21 +32,16 @@
 		}
 	];
 
+	// The main event has the ticket at the top of the page, so this list is the rest of the year.
 	const programmes = [
 		{
 			number: '01',
-			href: '/2027-event',
-			title: 'TEDxPurdueU: Unseen',
-			body: 'The Annual TEDx Conference.'
-		},
-		{
-			number: '02',
 			href: '/salons',
 			title: 'Salons',
 			body: 'Small events for the community bonding, free to attend.'
 		},
 		{
-			number: '03',
+			number: '02',
 			href: '/speakers',
 			title: 'Student Speaker Competition',
 			body: 'Eight Purdue students took the stage on Nov 14. Watch every talk.'
@@ -183,6 +179,20 @@
 	structuredData={homeStructuredData}
 />
 
+<section class="stage" aria-label="Next event: Unseen 2027">
+	<img
+		class="stage__photo"
+		src="/img/stage-group.webp"
+		alt="The TEDxPurdueU team gathered on stage at Loeb Playhouse"
+		width="1600"
+		height="1067"
+		fetchpriority="high"
+	/>
+	<div class="stage__ticket">
+		<Ticket as="p" href="/2027-event" />
+	</div>
+</section>
+
 <section class="hero">
 	<div class="hero-copy">
 		<h1>Ideas Change<br />Everything</h1>
@@ -201,11 +211,12 @@
 			/>
 		</div>
 		<Placeholder ratio="4/3" src="/img/audience.webp" label="The audience at Odyssey" />
-		<a class="next-card" href="/2027-event">
-			<div class="next-card__label">Next event</div>
-			<div class="next-card__title">Unseen</div>
-			<div class="next-card__meta">27 Feb 2027</div>
-		</a>
+		<Placeholder
+			ratio="4/3"
+			src="/img/winner-2026.webp"
+			label="A student speaker on stage"
+			alt="A student speaker on the TEDxPurdueU stage"
+		/>
 	</div>
 </section>
 
@@ -225,7 +236,7 @@
 
 <section class="programmes">
 	<div class="programmes__head">
-		<h2 class="section-label">What we do</h2>
+		<h2 class="section-label">Also this year</h2>
 	</div>
 	{#each programmes as item (item.number)}
 		<a class="programme" href={item.href}>
@@ -378,50 +389,51 @@
 		min-width: 0;
 	}
 
-	/* The red tile that fills the fourth cell of the hero collage. Links to the
-	   event page, so it overrides the global red link colour. */
-	.next-card {
-		min-width: 0;
-		aspect-ratio: 4/3;
-		/* Once the tile is phone-narrow the label wraps and the 4/3 box can no
-		   longer hold the copy; letting it outgrow the ratio beats clipping. */
-		min-height: min-content;
-		background: var(--red-accessible);
-		color: var(--bg);
-		/* The tile is a quarter of the collage, so on a phone it is only ~130px
-		   across — desktop's fixed padding and gap would clip the date out. */
-		padding: clamp(13px, 4vw, 22px);
-		display: flex;
-		flex-direction: column;
-		justify-content: space-between;
-		gap: clamp(6px, 2vw, 16px);
-		overflow: hidden;
-		transition: background-color 0.25s ease;
+	/* ---- Next event: the ticket on a full-bleed photo ---------------- */
+
+	.stage {
+		overflow-x: clip; /* the torn stub swings past the edge */
 	}
 
-	.next-card:hover {
-		background: var(--text);
-		color: var(--bg);
+	/* The bar is clear over the photo, so the photo runs to the top of the window. It is
+	   capped by the window's height so the ticket, button included, fits the first screen
+	   of a laptop: 265px is the ticket's height less the part that overlaps the photo. */
+	.stage__photo {
+		display: block;
+		width: 100%;
+		height: auto;
+		aspect-ratio: 16 / 8;
+		max-height: max(380px, calc(100svh - 265px));
+		object-fit: cover;
+		object-position: 50% 72%; /* heads, the TEDx letters and PurdueU stay above the ticket */
 	}
 
-	.next-card__label {
-		font-size: 12px;
-		letter-spacing: 0.18em;
-		text-transform: uppercase;
+	/* The ticket overlaps the photo's lower edge. */
+	.stage__ticket {
+		position: relative;
+		max-width: 1100px;
+		margin: -120px var(--gutter) 0;
 	}
 
-	.next-card__title {
-		font-size: clamp(22px, 2.6vw, 44px);
-		line-height: 0.95;
-		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: -0.03em;
-		overflow-wrap: anywhere;
+	@media (max-width: 1000px) {
+		.stage__photo {
+			aspect-ratio: 3 / 2;
+		}
 	}
 
-	.next-card__meta {
-		font-size: 13px;
-		letter-spacing: 0.06em;
+	/* Phones: a tall crop of the photo, as high as the window allows while the ticket's
+	   button still fits (395px is the ticket's height less its overlap, plus a margin). */
+	@media (max-width: 720px) {
+		.stage__photo {
+			aspect-ratio: auto;
+			max-height: none;
+			height: clamp(340px, calc(100svh - 395px), 560px);
+			object-position: 45% 50%;
+		}
+
+		.stage__ticket {
+			margin: -48px var(--space-4) 0;
+		}
 	}
 
 	/* ---- Who we are -------------------------------------------------- */
