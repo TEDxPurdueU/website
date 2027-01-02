@@ -5,14 +5,13 @@
 	 * The Unseen 2027 ticket: the event page's hero and the homepage's.
 	 *
 	 * `as` is the tag of the big word ("h1" on the event page, "p" where the page
-	 * already has its own h1). `eyebrow` is an optional label beside the logo, and
-	 * `href` turns the word into a link to the event page. `button` hands the
-	 * Get tickets link back, so the event page can show its phone bar once the
-	 * button has scrolled away.
+	 * already has its own h1). `href` turns the word into a link to the event page.
+	 * `button` hands the Get tickets link back, so the event page can show its
+	 * phone bar once the button has scrolled away.
 	 *
-	 * @type {{ as?: 'h1' | 'p', eyebrow?: string, href?: string, button?: HTMLAnchorElement | undefined }}
+	 * @type {{ as?: 'h1' | 'p', href?: string, button?: HTMLAnchorElement | undefined }}
 	 */
-	let { as = 'h1', eyebrow, href, button = $bindable() } = $props();
+	let { as = 'h1', href, button = $bindable() } = $props();
 
 	let torn = $state(false);
 </script>
@@ -21,7 +20,6 @@
 	<div class="pass">
 		<div class="brand">
 			<img src="/logo-light.png" alt="TEDxPurdueU" width="1275" height="151" />
-			{#if eyebrow}<span class="eyebrow">{eyebrow}</span>{/if}
 		</div>
 		<svelte:element this={as} class="word">
 			{#if href}<a {href} aria-label="Unseen 2027, event details">Unseen</a>{:else}Unseen{/if}
@@ -121,13 +119,6 @@
 		display: block;
 		width: auto;
 		height: 22px;
-	}
-
-	.eyebrow {
-		font-size: 13px;
-		letter-spacing: 0.18em;
-		text-transform: uppercase;
-		color: var(--border-strong);
 	}
 
 	/* The word is about 3.4em wide. Sizing it from the ticket's own width leaves the same

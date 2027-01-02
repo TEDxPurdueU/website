@@ -189,7 +189,7 @@
 		fetchpriority="high"
 	/>
 	<div class="stage__ticket">
-		<Ticket as="p" eyebrow="Next event" href="/2027-event" />
+		<Ticket as="p" href="/2027-event" />
 	</div>
 </section>
 
